@@ -1,7 +1,13 @@
 ---
+import { Image } from 'astro:assets';
+import foto from '../assets/perfil.webp';
+import Favoritos from './Favoritos.astro';
+import { idade } from '../lib/idade';
+
+const anos = idade('2002-02-18');
 const letras = [...'UTYAMA'];
 const tecnicas = {
-  Linguagens: 'C#, Delphi, TypeScript, JavaScript, Python, Java',
+  Linguagens: 'C#, Rust, Java, Python, TypeScript, JavaScript',
   'Plataformas e dados': '.NET, Node.js, SQL Server',
   Ferramentas: 'Git, GitHub, Azure DevOps, Docker',
 };
@@ -20,13 +26,32 @@ const tecnicas = {
       ))}
     </span>
   </div>
+  <div class="retrato">
+    <div class="quadro">
+      <Image
+        src={foto}
+        alt="Gabriel Utyama, de óculos e camisa polo, em preto e branco"
+        widths={[320, 480, foto.width]}
+        sizes="(min-width: 900px) 34vw, 70vw"
+        quality="high"
+      />
+    </div>
+  </div>
   <div class="pilha">
     <h2 id="t-perfil">Amaytu é Utyama ao contrário</h2>
     <p class="abertura">
-      Meu nome é Gabriel Utyama. Sou desenvolvedor de software e trabalho principalmente com C# e
-      Delphi.
+      Meu nome é Gabriel Utyama, tenho {anos} anos e sou desenvolvedor de software. Trabalho
+      principalmente com C#.
     </p>
-    <p>Fora do trabalho, faço os programas que eu mesmo quero usar.</p>
+    <p>
+      Comecei aos 15 anos, no técnico em informática do IFSC. Trabalhei com C# no LDTT, laboratório
+      da FURB, e hoje uso a linguagem na Benner.
+    </p>
+    <p>
+      Gosto de aprender tecnologias novas. Tenho projetos em Java e Python, e o Rust é a mais
+      recente: estou gostando muito de construir com ele.
+    </p>
+    <p>Minhas referências criativas vêm principalmente de jogos, filmes e livros.</p>
   </div>
   <dl class="tecnicas">
     {Object.entries(tecnicas).map(([nome, lista]) => (
@@ -36,4 +61,5 @@ const tecnicas = {
       </div>
     ))}
   </dl>
+  <Favoritos />
 </section>

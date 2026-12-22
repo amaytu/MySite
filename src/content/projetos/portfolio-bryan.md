@@ -3,9 +3,14 @@ titulo: Portfólio do Bryan
 secao: pessoais
 ordem: 1
 imagem: ../../assets/projetos/portfolio-bryan.webp
-imagemAlt: Página inicial do site de Bryan Brugnovo, com o nome dele e uma fileira de capas de séries de fotos
-abertura: O site de Bryan Brugnovo, fotógrafo e designer de Blumenau, pensado primeiro para o celular.
+imagemAlt: O site de Bryan Brugnovo no computador, em tema claro, e no celular, em tema escuro
+abertura: O site do fotógrafo e designer Bryan Brugnovo, feito para mostrar o trabalho dele e atrair clientes.
 tecnologias: [Astro, TypeScript, GSAP, Lenis]
+links:
+  - texto: Ver o site
+    url: https://bbrugnovo.vercel.app/
 ---
 
-Cada série de fotos é um arquivo de texto, e o build gera a página e as imagens no tamanho de cada tela. Tem versão em inglês, tema claro e escuro e galeria com zoom. As fotos são do Bryan.
+É um dos meus trabalhos mais recentes. As principais séries de fotos ficam em uma galeria moderna, ao lado da história do Bryan e do contato para novos trabalhos.
+
+O site foi pensado primeiro para o celular e tem versão em inglês, tema claro e escuro e galeria com zoom. As fotos são do Bryan.

@@ -386,6 +386,16 @@ dialog .menu {
 .barra .inicio {
   display: none;
 }
+/* quanto da página já passou */
+.barra::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--destaque);
+  transform: scaleX(var(--progresso, 0));
+  transform-origin: 0 50%;
+}
 
 /* ---------- Abertura ---------- */
 #topo .camada {
@@ -413,6 +423,23 @@ dialog .menu {
 #topo .nome svg {
   width: 100%;
   height: auto;
+}
+#topo .nome svg {
+  overflow: visible;
+}
+/* durante a intro a borda do desenho esconde as letras que ainda vão subir */
+#topo.montando .camada:not(.luz) .nome svg {
+  overflow: hidden;
+}
+/* a intro começa no escuro; se o script não chegar, a página aparece sozinha */
+.intro #topo .camada > * {
+  visibility: hidden;
+  animation: aparecer 0s 4s forwards;
+}
+@keyframes aparecer {
+  to {
+    visibility: visible;
+  }
 }
 #topo .deitado {
   display: none;
@@ -471,6 +498,235 @@ dialog .menu {
   font-weight: 600;
 }
 
+/* a foto fica sobre um pedaço do facho, inclinada como as telas das capas */
+.retrato {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 300px);
+  padding: 20px 28px 20px 0;
+}
+.retrato::before,
+.retrato::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--destaque);
+  clip-path: polygon(62% 0, 100% 0, 78% 100%, 8% 100%);
+}
+.retrato::after {
+  z-index: -2;
+  background: var(--ultra);
+  clip-path: polygon(20% 0, 70% 0, 100% 100%, 60% 100%);
+}
+.retrato .quadro {
+  rotate: var(--giro);
+}
+.retrato img {
+  width: 100%;
+}
+
+/* favoritos: uma faixa de luz atravessa a linha sob o ponteiro */
+.favoritos {
+  display: grid;
+  gap: 24px;
+}
+.favoritos dl > div {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 0;
+  border-top: 2px solid color-mix(in srgb, var(--texto) 25%, transparent);
+}
+.favoritos dl > div:last-child {
+  border-bottom: 2px solid color-mix(in srgb, var(--texto) 25%, transparent);
+}
+.favoritos dt,
+.favoritos .dela,
+.favoritos .miudo {
+  grid-column: 1;
+}
+.favoritos dt,
+.favoritos .miudo {
+  color: var(--suave);
+}
+.favoritos .dela {
+  font-size: clamp(22px, 6.2vw, 30px);
+}
+.favoritos dd:has(button) {
+  grid-column: 1;
+  padding: 8px 6px 0;
+}
+.favoritos dl > div::before {
+  content: '';
+  position: absolute;
+  inset: -2px calc(-1 * var(--margem));
+  z-index: -1;
+  background: var(--destaque);
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  transition: clip-path 0.5s var(--sai);
+}
+@media (hover: hover) {
+  .favoritos dl > div:hover {
+    --texto: var(--sobre);
+    --suave: var(--sobre);
+    color: var(--texto);
+  }
+  .favoritos dl > div:hover::before {
+    clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
+  }
+}
+
+/* ---------- Mini player ---------- */
+.player {
+  --lado: 52px;
+  position: fixed;
+  z-index: 11;
+  right: var(--margem);
+  top: calc(24px + env(safe-area-inset-top));
+  transition: translate 0.32s var(--sai);
+}
+.player[hidden] {
+  display: none;
+}
+.player.recolhido:not(:focus-within) {
+  translate: 0 calc(-24px - var(--lado) - env(safe-area-inset-top) - 4px);
+}
+.disco {
+  position: relative;
+  width: var(--lado);
+  height: var(--lado);
+  overflow: clip;
+  background: var(--superficie);
+}
+.disco > *,
+.disco .capas img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.disco .capas img {
+  object-fit: cover;
+}
+/* o vídeo é a própria capa: fica inteiro no tamanho mínimo do YouTube e encolhe até o quadrado */
+.disco .video {
+  inset: 50% auto auto 50%;
+  width: 356px;
+  height: 200px;
+  translate: -50% -50%;
+  scale: calc(tan(atan2(var(--lado), 200px)));
+  opacity: 0;
+  pointer-events: none;
+}
+.disco .video iframe {
+  display: block;
+  border: 0;
+}
+/* espera o YouTube recolher o título que mostra ao começar */
+.disco.tocando .video {
+  opacity: 1;
+  transition: opacity 0.6s 4s;
+}
+.disco button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.player:has(button:focus-visible) .disco {
+  outline: 3px solid var(--foco);
+  outline-offset: 4px;
+}
+.som {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 2px;
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  background: var(--destaque);
+  color: var(--sobre);
+}
+.som svg {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.som i {
+  display: none;
+  width: 3px;
+  height: 100%;
+  background: currentColor;
+  transform: scaleY(0.35);
+  transform-origin: 50% 100%;
+}
+.ligado .som svg {
+  display: none;
+}
+.ligado .som i {
+  display: block;
+}
+.tocando .som i {
+  animation: pulsar 0.9s ease-in-out infinite alternate;
+}
+.tocando .som i:nth-of-type(2) {
+  animation-duration: 0.6s;
+}
+.tocando .som i:nth-of-type(3) {
+  animation-duration: 0.75s;
+}
+[data-movimento='reduzido'] .som i {
+  animation: none;
+}
+@keyframes pulsar {
+  to {
+    transform: scaleY(1);
+  }
+}
+.faixa {
+  position: absolute;
+  right: calc(100% + 16px);
+  top: 0;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  width: max-content;
+  height: var(--lado);
+  padding: 0 22px;
+  color: var(--sobre);
+  font-size: 16px;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  clip-path: polygon(110% 0, 110% 0, 100% 100%, 100% 100%);
+  transition:
+    clip-path 0.45s var(--sai),
+    visibility 0s 0.45s;
+}
+.faixa::before {
+  content: '';
+  position: absolute;
+  inset: 0 6px;
+  z-index: -1;
+  background: var(--destaque);
+  transform: skewX(var(--corte));
+}
+.player:is(:hover, .aberto) .faixa,
+.player:has(button:focus-visible) .faixa {
+  visibility: visible;
+  clip-path: polygon(0 0, 110% 0, 100% 100%, -10% 100%);
+  transition-delay: 0s;
+}
+
 /* ---------- Benner ---------- */
 #benner {
   background: var(--campo);
@@ -484,6 +740,9 @@ dialog .menu {
 }
 #benner img {
   width: 100%;
+}
+.quadro {
+  overflow: clip;
 }
 
 /* ---------- Palco: lista de nomes, facho e ficha do escolhido ----------
@@ -511,10 +770,12 @@ dialog .menu {
   padding-inline: var(--margem);
   scroll-margin-top: 24px;
 }
-.ficha img {
+.ficha .quadro {
   width: calc(100% + 2 * var(--margem));
-  max-width: none;
   margin: 0 calc(-1 * var(--margem)) 8px;
+}
+.ficha img {
+  width: 100%;
 }
 
 /* ---------- 404 ---------- */
@@ -541,6 +802,59 @@ dialog .menu {
   font-size: clamp(20px, 7vw, 112px);
   line-height: 1.1;
   text-decoration-thickness: 0.06em;
+  /* sem ajuste entre pares, a letra não pula quando o texto é dividido para animar */
+  font-kerning: none;
+}
+
+#movimento {
+  justify-self: start;
+  margin-inline-start: 6px;
+}
+#movimento[hidden] {
+  display: none;
+}
+
+/* máscara dos textos que sobem: folga para acentos e descendentes */
+.fatia-mask {
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+}
+
+/* ---------- Farol: tela de descanso ---------- */
+.farol {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  cursor: none;
+}
+.farol :is(.cena, .camada) {
+  height: 100%;
+}
+.farol .camada {
+  display: grid;
+  align-content: center;
+  padding: var(--margem);
+}
+.farol .letras {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  font-size: min(15vw, 60svh);
+  line-height: 1;
+}
+.farol .letras.ao-contrario {
+  flex-direction: row-reverse;
+}
+.farol .letras i {
+  font-style: normal;
+}
+.farol .camada:not(.luz) .letras {
+  color: color-mix(in srgb, var(--texto) 6%, var(--campo));
+}
+.farol .aviso {
+  position: absolute;
+  left: var(--margem);
+  bottom: calc(28px + env(safe-area-inset-bottom));
 }
 
 /* celular deitado e tablet: o nome cabe em uma linha */
@@ -587,13 +901,24 @@ dialog .menu {
   .secao {
     scroll-margin-top: var(--barra);
   }
+  /* o quadrado do player fica à direita dos botões e sobe junto com a barra */
+  .player {
+    --lado: 64px;
+    top: 32px;
+  }
+  .barra.visivel ~ .player {
+    translate: 0 -26px;
+  }
   .barra {
     top: 0;
     bottom: auto;
     translate: 0 -101%;
-    padding: 14px 70px 14px 64px;
+    padding: 14px 166px 14px 64px;
     justify-content: flex-start;
     gap: 32px;
+  }
+  .barra::after {
+    inset: auto 0 0;
   }
   .barra .inicio {
     display: block;
@@ -601,7 +926,7 @@ dialog .menu {
   }
   .controles {
     left: auto;
-    right: 70px;
+    right: 166px;
     top: 40px;
     bottom: auto;
     gap: 32px;
@@ -641,11 +966,44 @@ dialog .menu {
     grid-column: 1/-1;
     font-size: min(15vw, 30svh);
   }
+  #perfil .retrato {
+    grid-column: 1/6;
+    grid-row: 2 / span 2;
+    align-self: start;
+    width: min(100%, 440px);
+    padding: 28px 40px 28px 8px;
+  }
   #perfil .pilha {
-    grid-column: 1/7;
+    grid-column: 6/-1;
   }
   #perfil .tecnicas {
-    grid-column: 8/-1;
+    grid-column: 6/-1;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .favoritos {
+    grid-column: 1/-1;
+    gap: 32px;
+  }
+  .favoritos dl > div {
+    grid-template-columns: 2fr 7fr 3fr;
+    gap: 32px;
+    min-height: 104px;
+  }
+  .favoritos :is(dt, .dela, .miudo) {
+    grid-column: auto;
+  }
+  .favoritos .dela {
+    font-size: clamp(30px, 3.6vw, 54px);
+  }
+  .favoritos dl > div:has(button) {
+    grid-template-columns: 2fr 7fr 1.4fr 1.6fr;
+    column-gap: 32px;
+  }
+  .favoritos dd:has(button) {
+    grid-column: auto;
+    justify-self: end;
+    padding-top: 0;
   }
   #benner {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -654,7 +1012,7 @@ dialog .menu {
   #benner h2 {
     grid-column: 1/-1;
   }
-  #benner img {
+  #benner .quadro {
     grid-column: 1/8;
   }
   #benner .pilha {
@@ -723,7 +1081,7 @@ dialog .menu {
   .js .ficha.ativa {
     visibility: visible;
   }
-  .js .ficha img {
+  .js .ficha .quadro {
     width: 100%;
     margin: 0;
   }
@@ -759,10 +1117,15 @@ dialog .menu {
   animation: none;
   mix-blend-mode: normal;
 }
+[data-movimento='reduzido'] *,
+[data-movimento='reduzido'] *::before,
+[data-movimento='reduzido'] *::after {
+  transition: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:not(.js) *,
+  html:not(.js) *::before,
+  html:not(.js) *::after {
     transition: none !important;
   }
 }

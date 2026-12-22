@@ -1,14 +1,15 @@
 /** GSAP, ScrollTrigger e Lenis num lugar só. Com movimento reduzido, nada disso anima. */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger);
-export { gsap, ScrollTrigger };
+gsap.registerPlugin(ScrollTrigger, SplitText);
+export { gsap, ScrollTrigger, SplitText };
 
-const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
 export const largo = matchMedia('(min-width: 900px)');
-export const calmo = () => reduzido.matches;
+/** O valor vem do script do Base.astro: a escolha feita no site ou, sem ela, a do sistema. */
+export const calmo = () => document.documentElement.dataset.movimento === 'reduzido';
 
 let lenis: Lenis | null = null;
 if (!calmo()) {
@@ -20,6 +21,9 @@ if (!calmo()) {
 
 export const travarRolagem = () => lenis?.stop();
 export const soltarRolagem = () => lenis?.start();
+/** Avisa a velocidade da rolagem a cada quadro em que ela muda. */
+export const aoRolar = (fn: (velocidade: number) => void) =>
+  lenis?.on('scroll', ({ velocity }: Lenis) => fn(velocity));
 
 /** Rola até o elemento respeitando o scroll-margin-top e leva o foco junto. */
 export function rolarAte(alvo: HTMLElement, imediato = false) {
@@ -44,5 +48,10 @@ document.addEventListener('click', (e) => {
 
 /** Leva o facho até um novo formato. */
 export function mover(luz: HTMLElement, clipPath: string, duration = 0.45) {
-  gsap.to(luz, { clipPath, duration: calmo() ? 0 : duration, ease: 'expo.out', overwrite: true });
+  return gsap.to(luz, {
+    clipPath,
+    duration: calmo() ? 0 : duration,
+    ease: 'expo.out',
+    overwrite: true,
+  });
 }

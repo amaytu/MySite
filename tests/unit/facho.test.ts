@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { faixa, mirar, repouso, seguir } from '../../src/lib/facho';
+import { cobrir, faixa, mirar, repouso, seguir } from '../../src/lib/facho';
 
 const numeros = (p: string) => p.match(/-?[\d.]+/g)!.map(Number);
 
@@ -26,6 +26,13 @@ describe('facho do menu', () => {
   it('passa pelo centro do item, dos dois lados', () => {
     expect(meio(mirar(alvo), 200, 1000)).toBeCloseTo(300, 0);
     expect(meio(mirar({ ...alvo, virado: true }), 200, 1000)).toBeCloseTo(300, 0);
+  });
+  it('cobre a cena com os pontos na mesma ordem, para a animação não torcer', () => {
+    const [ax, ay, bx, by, cx, cy, dx, dy] = numeros(cobrir(1000, 600));
+    const [mx1, , mx2, , mx3, , mx4] = numeros(mirar(alvo));
+    expect([ax, bx, cx, dx]).toEqual([mx1, mx2, mx3, mx4]);
+    expect(Math.max(ay!, dy!)).toBeLessThanOrEqual(0);
+    expect(Math.min(by!, cy!)).toBeGreaterThanOrEqual(600);
   });
   it('é mais largo do lado do nome', () => {
     const [, d1, , d2, , e2, , e1] = numeros(mirar(alvo));

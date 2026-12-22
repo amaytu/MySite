@@ -2,10 +2,9 @@
 titulo: Desenvolvedor de Sistemas RH
 secao: benner
 ordem: 1
-imagem: ../../assets/projetos/benner.png
-imagemAlt: Imagem provisória da Benner
-abertura: 'Meu trabalho atual, com C# e Delphi.'
-provisorio: true
+imagem: ../../assets/projetos/benner.webp
+imagemAlt: Logotipo da Benner ao lado de uma mulher sorrindo, com um notebook na mão
+abertura: 'Desde 2025, faço parte do time Techlegal, que cuida da parte legal dos sistemas de RH.'
 ---
 
-Descrição provisória: em que sistema eu trabalho, o que faço no dia a dia e o que já entreguei.
+Entrei na Benner em busca de um desafio novo, agora no mercado de trabalho. Sou responsável por módulos de pagamentos, benefícios e dossiês, usados por empresas de vários setores. Trabalho com C#.

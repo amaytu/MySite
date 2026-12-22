@@ -1,8 +1,8 @@
 // Dados que aparecem em mais de um lugar.
 export const site = {
-  titulo: 'Amaytu, desenvolvedor C# e Delphi',
+  titulo: 'Amaytu, desenvolvedor C#',
   descricao:
-    'Portfólio de Gabriel Utyama, desenvolvedor C# e Delphi na Benner: projetos do laboratório LDTT, trabalho atual e projetos pessoais.',
+    'Portfólio de Gabriel Utyama, desenvolvedor C# na Benner: projetos do laboratório LDTT, trabalho atual e projetos pessoais.',
   github: 'https://github.com/amaytu',
 } as const;
 

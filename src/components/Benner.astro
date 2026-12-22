@@ -13,12 +13,15 @@ const { Content } = await render(cargo);
   <h2 id="t-benner" translate="no">
     Benner
   </h2>
-  <Image
-    src={cargo.data.imagem}
-    alt={cargo.data.imagemAlt}
-    widths={[640, 960, 1280, 1920]}
-    sizes="(min-width: 900px) 55vw, 100vw"
-  />
+  <div class="quadro">
+    <Image
+      src={cargo.data.imagem}
+      alt={cargo.data.imagemAlt}
+      quality="high"
+      widths={[640, 960, 1280, 1920]}
+      sizes="(min-width: 900px) 55vw, 100vw"
+    />
+  </div>
   <div class="pilha">
     <h3>{cargo.data.titulo}</h3>
     <p class="abertura">{cargo.data.abertura}</p>

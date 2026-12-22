@@ -1,7 +1,8 @@
 /** Escolha de projetos: clique, setas do teclado e links diretos como #floresta-rv. */
 import { mirar } from '../lib/facho';
+import { abrirFicha } from './gestos';
 import { $, $$, criarLuz, marcarAtual } from './luz';
-import { largo, mover, rolarAte, ScrollTrigger } from './movimento';
+import { calmo, gsap, largo, mover, rolarAte, ScrollTrigger } from './movimento';
 
 for (const palco of $$('.palco')) {
   const base = $('.camada', palco);
@@ -11,6 +12,7 @@ for (const palco of $$('.palco')) {
   const virado = palco.classList.contains('virado');
   const escolhido = () => nomes.find((a) => a.hasAttribute('aria-current')) ?? nomes[0]!;
   let visto = false;
+  let troca: gsap.core.Timeline | undefined;
 
   function apontar(item: HTMLElement = escolhido(), duracao?: number) {
     const c = palco.getBoundingClientRect();
@@ -29,9 +31,26 @@ for (const palco of $$('.palco')) {
       duracao,
     );
   }
+  /** A ficha nova se abre por cima da antiga, que se apaga. */
+  function trocarFicha(nova: HTMLElement) {
+    const antiga = fichas.find((f) => f.classList.contains('ativa'));
+    if (!antiga || antiga === nova) return;
+    troca?.progress(1);
+    antiga.classList.remove('ativa');
+    nova.classList.add('ativa');
+    if (calmo() || !largo.matches) return;
+    nova.dataset.vista = '';
+    troca = gsap
+      .timeline()
+      .set(antiga, { visibility: 'visible', zIndex: 0 }, 0)
+      .set(nova, { zIndex: 1 }, 0)
+      .to(antiga, { opacity: 0, duration: 0.45, ease: 'power2.in' }, 0)
+      .add(abrirFicha(nova), 0)
+      .set([antiga, nova], { clearProps: 'visibility,zIndex,opacity' });
+  }
   function escolher(item: HTMLAnchorElement) {
     marcarAtual(nomes, item);
-    fichas.forEach((f) => f.classList.toggle('ativa', `#${f.id}` === item.hash));
+    trocarFicha($(item.hash, palco));
     apontar(item);
   }
   function abrirEndereco() {

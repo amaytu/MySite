@@ -1,0 +1,30 @@
+---
+import { musicas } from '../data/musicas';
+
+const favoritos = [
+  { tipo: 'Filme', nome: 'Central do Brasil', credito: 'Walter Salles, 1998' },
+  { tipo: 'Jogo', nome: 'The Last of Us Part II', credito: 'Naughty Dog, 2020' },
+  { tipo: 'Livro', nome: 'O Meu Pé de Laranja Lima', credito: 'José Mauro de Vasconcelos, 1968' },
+  { tipo: 'Música', nome: musicas[0].titulo, credito: 'Radiohead, 2007', tocar: musicas[0].id },
+];
+---
+
+<div class="favoritos">
+  <h3>Meus favoritos</h3>
+  <dl>
+    {favoritos.map(({ tipo, nome, credito, tocar }) => (
+      <div>
+        <dt>{tipo}</dt>
+        <dd class="dela">{nome}</dd>
+        <dd class="miudo">{credito}</dd>
+        {tocar && (
+          <dd>
+            <button type="button" class="botao vazado" data-tocar={tocar} hidden>
+              Ouvir
+            </button>
+          </dd>
+        )}
+      </div>
+    ))}
+  </dl>
+</div>

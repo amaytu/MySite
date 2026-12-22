@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import Abertura from '../components/Abertura.astro';
 import Benner from '../components/Benner.astro';
 import Contato from '../components/Contato.astro';
+import Farol from '../components/Farol.astro';
 import Menu from '../components/Menu.astro';
 import Palco from '../components/Palco.astro';
 import Perfil from '../components/Perfil.astro';
+import Player from '../components/Player.astro';
 import Base from '../layouts/Base.astro';
 
 const todos = (await getCollection('projetos')).sort((a, b) => a.data.ordem - b.data.ordem);
@@ -21,6 +23,7 @@ if (faltam.length) console.warn(`Conteúdo provisório em: ${faltam.join(', ')}`
     Pular para o conteúdo
   </a>
   <Abertura />
+  <Player />
   <Menu />
   <main>
     <Perfil />
@@ -40,12 +43,17 @@ if (faltam.length) console.warn(`Conteúdo provisório em: ${faltam.join(', ')}`
     />
   </main>
   <Contato />
+  <Farol />
   <script>
     import '../scripts/movimento';
     import '../scripts/abertura';
     import '../scripts/tema';
+    import '../scripts/preferencia';
     import '../scripts/menu';
     import '../scripts/palco';
     import '../scripts/espelho';
+    import '../scripts/entrada';
+    import '../scripts/inativo';
+    import '../scripts/player';
   </script>
 </Base>

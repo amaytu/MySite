@@ -36,12 +36,15 @@ const fichas = await Promise.all(
   <div class="fichas">
     {fichas.map(({ id: slug, data, Content }, i) => (
       <article class:list={['ficha', { ativa: i === 0 }]} id={slug}>
-        <Image
-          src={data.imagem}
-          alt={data.imagemAlt}
-          widths={[640, 960, 1280, 1920]}
-          sizes="(min-width: 900px) 50vw, 100vw"
-        />
+        <div class="quadro">
+          <Image
+            src={data.imagem}
+            alt={data.imagemAlt}
+            quality="high"
+            widths={[640, 960, 1280, 1920]}
+            sizes="(min-width: 900px) 50vw, 100vw"
+          />
+        </div>
         <h3 translate="no">{data.titulo}</h3>
         <p class="abertura">{data.abertura}</p>
         <Content />

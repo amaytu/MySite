@@ -21,7 +21,7 @@ const imagem = new URL('/og.png', Astro.site);
     <meta name="description" content={site.descricao} />
     <meta name="theme-color" content="#150c4a" />
     <script is:inline>
-      // antes de pintar: tema salvo e aviso de que há JavaScript
+      // antes de pintar: tema e movimento escolhidos, aviso de que há JavaScript e intro
       {
         let t = null;
         try {
@@ -29,6 +29,18 @@ const imagem = new URL('/og.png', Astro.site);
         } catch {}
         document.documentElement.dataset.tema = t === 'dia' ? 'dia' : 'noite';
         document.documentElement.classList.add('js');
+        // a escolha feita no site vale mais que a do sistema
+        let m = null;
+        try {
+          m = localStorage.getItem('movimento');
+        } catch {}
+        if (m !== 'completo' && m !== 'reduzido')
+          m = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduzido' : 'completo';
+        document.documentElement.dataset.movimento = m;
+        try {
+          if (m === 'completo' && !location.hash && !sessionStorage.getItem('intro'))
+            document.documentElement.classList.add('intro');
+        } catch {}
       }
     </script>
     {naoIndexar && <meta name="robots" content="noindex" />}
