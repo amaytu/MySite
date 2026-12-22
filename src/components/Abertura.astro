@@ -1,0 +1,48 @@
+---
+import Nome from './Nome.astro';
+import Simbolo from './Simbolo.astro';
+import Tema from './Tema.astro';
+---
+
+<header class="cena" id="topo">
+  <div class="camada">
+    <div class="penumbra"></div>
+    <Simbolo />
+    <h1 class="nome">
+      <span class="oculto">Amaytu, portfólio de Gabriel Utyama</span>
+      <Nome />
+    </h1>
+    <div class="info abertura">
+      <p>
+        Desenvolvedor
+        <br />
+        C# e Delphi na Benner
+      </p>
+      <p>
+        Laboratório, trabalho
+        <br />e projetos pessoais
+      </p>
+      <p>
+        Código em
+        <br />
+        github.com/amaytu
+      </p>
+    </div>
+    <div class="controles">
+      <button type="button" class="botao" data-abrir>
+        Menu
+      </button>
+      <Tema />
+    </div>
+  </div>
+</header>
+
+<div class="barra">
+  <a class="inicio" href="#topo" aria-label="Voltar ao início">
+    <Simbolo />
+  </a>
+  <button type="button" class="botao" data-abrir>
+    Menu
+  </button>
+  <Tema />
+</div>

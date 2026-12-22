@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import Abertura from '../components/Abertura.astro';
+import Benner from '../components/Benner.astro';
+import Contato from '../components/Contato.astro';
+import Menu from '../components/Menu.astro';
+import Palco from '../components/Palco.astro';
+import Perfil from '../components/Perfil.astro';
+import Base from '../layouts/Base.astro';
+
+const todos = (await getCollection('projetos')).sort((a, b) => a.data.ordem - b.data.ordem);
+const da = (secao: string) => todos.filter((p) => p.data.secao === secao);
+const [cargo] = da('benner');
+
+const faltam = todos.filter((p) => p.data.provisorio).map((p) => p.id);
+if (faltam.length) console.warn(`Conteúdo provisório em: ${faltam.join(', ')}`);
+---
+
+<Base>
+  <a class="pular" href="#perfil">
+    Pular para o conteúdo
+  </a>
+  <Abertura />
+  <Menu />
+  <main>
+    <Perfil />
+    <Palco
+      id="laboratorio"
+      titulo="Laboratório"
+      resumo="O que eu fiz no LDTT."
+      projetos={da('laboratorio')}
+    />
+    {cargo && <Benner cargo={cargo} />}
+    <Palco
+      id="projetos"
+      titulo="Projetos pessoais"
+      resumo="O que eu faço fora do trabalho."
+      projetos={da('pessoais')}
+      virado
+    />
+  </main>
+  <Contato />
+  <script>
+    import '../scripts/movimento';
+    import '../scripts/abertura';
+    import '../scripts/tema';
+    import '../scripts/menu';
+    import '../scripts/palco';
+    import '../scripts/espelho';
+  </script>
+</Base>

@@ -1,0 +1,39 @@
+---
+const letras = [...'UTYAMA'];
+const tecnicas = {
+  Linguagens: 'C#, Delphi, TypeScript, JavaScript, Python, Java',
+  'Plataformas e dados': '.NET, Node.js, SQL Server',
+  Ferramentas: 'Git, GitHub, Azure DevOps, Docker',
+};
+---
+
+<section class="secao" id="perfil" aria-labelledby="t-perfil">
+  <div class="espelho dela" aria-hidden="true">
+    <span>
+      {letras.map((l) => (
+        <i>{l}</i>
+      ))}
+    </span>
+    <span>
+      {letras.toReversed().map((l) => (
+        <i>{l}</i>
+      ))}
+    </span>
+  </div>
+  <div class="pilha">
+    <h2 id="t-perfil">Amaytu é Utyama ao contrário</h2>
+    <p class="abertura">
+      Meu nome é Gabriel Utyama. Sou desenvolvedor de software e trabalho principalmente com C# e
+      Delphi.
+    </p>
+    <p>Fora do trabalho, faço os programas que eu mesmo quero usar.</p>
+  </div>
+  <dl class="tecnicas">
+    {Object.entries(tecnicas).map(([nome, lista]) => (
+      <div>
+        <dt>{nome}</dt>
+        <dd>{lista}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

@@ -1,0 +1,61 @@
+---
+/** Lista de nomes de um lado, ficha do projeto escolhido do outro. */
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  id: string;
+  titulo: string;
+  resumo: string;
+  projetos: CollectionEntry<'projetos'>[];
+  /** nomes à direita */
+  virado?: boolean;
+}
+const { id, titulo, resumo, projetos, virado = false } = Astro.props;
+const fichas = await Promise.all(
+  projetos.map(async (p) => ({ ...p, Content: (await render(p)).Content })),
+);
+---
+
+<section class:list={['cena', 'palco', { virado }]} id={id} aria-labelledby={`t-${id}`}>
+  <div class="camada">
+    <h2 id={`t-${id}`}>{titulo}</h2>
+    <p class="abertura">{resumo}</p>
+    <nav aria-label={`${titulo}: escolher projeto`}>
+      <ul class="menu">
+        {projetos.map((p, i) => (
+          <li>
+            <a href={`#${p.id}`} aria-current={i === 0 ? 'true' : undefined} translate="no">
+              {p.data.titulo}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <div class="fichas">
+    {fichas.map(({ id: slug, data, Content }, i) => (
+      <article class:list={['ficha', { ativa: i === 0 }]} id={slug}>
+        <Image
+          src={data.imagem}
+          alt={data.imagemAlt}
+          widths={[640, 960, 1280, 1920]}
+          sizes="(min-width: 900px) 50vw, 100vw"
+        />
+        <h3 translate="no">{data.titulo}</h3>
+        <p class="abertura">{data.abertura}</p>
+        <Content />
+        {data.tecnologias.length > 0 && <p class="miudo suave">{data.tecnologias.join(', ')}</p>}
+        {data.links.length > 0 && (
+          <div class="botoes">
+            {data.links.map((l, n) => (
+              <a class:list={['botao', { vazado: n > 0 }]} href={l.url}>
+                {l.texto}
+              </a>
+            ))}
+          </div>
+        )}
+      </article>
+    ))}
+  </div>
+</section>

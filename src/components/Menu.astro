@@ -1,0 +1,28 @@
+---
+import { secoes } from '../data/site';
+import Simbolo from './Simbolo.astro';
+import Tema from './Tema.astro';
+---
+
+<dialog id="menu" aria-label="Menu" data-lenis-prevent>
+  <div class="cena">
+    <div class="camada">
+      <Simbolo />
+      <nav aria-label="Seções">
+        <ul class="menu">
+          {secoes.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>{s.nome}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="controles">
+        <button type="button" class="botao" data-fechar>
+          Fechar
+        </button>
+        <Tema />
+      </div>
+    </div>
+  </div>
+</dialog>
