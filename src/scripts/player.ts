@@ -219,7 +219,7 @@ if (!calmo())
   gsap.from(disco, {
     clipPath: FRESTA,
     duration: 0.9,
-    delay: farol.classList.contains('intro') ? 3.2 : 0.2,
+    delay: farol.classList.contains('intro') ? 4.1 : 0.2,
     ease: 'expo.inOut',
     clearProps: 'clipPath',
   });

@@ -63,6 +63,9 @@ new IntersectionObserver(([e]) => {
   descansar();
 }).observe(topo);
 
+/** Velocidade da intro: 1 dura três segundos até a página, menos que 1 é mais devagar. */
+const RITMO_DA_INTRO = 0.76;
+
 /** Centro de um elemento, em % da janela. */
 function centro(e: Element) {
   const r = e.getBoundingClientRect();
@@ -103,7 +106,7 @@ function intro() {
       },
     })
     .to(mira, { x: 210, duration: 0.9, ease: 'sine.inOut' }, 0.1)
-    .call(() => espelhar(0.4), [], 0.95)
+    .call(() => espelhar(0.5), [], 0.95)
     .to(mira, { x: alvo - 30, duration: 0.75, ease: 'power2.inOut' }, 1.35)
     .to(mira, { x: alvo, meia: 28, duration: 0.35, ease: 'back.out(2)' }, 2.1)
     .to(achado, { scale: 1.3, duration: 0.17, ease: 'power2.out', yoyo: true, repeat: 1 }, 2.15)
@@ -151,6 +154,8 @@ function intro() {
       },
       3,
     );
+
+  tl.timeScale(RITMO_DA_INTRO);
 
   // qualquer gesto adianta o resto, sem corte seco
   for (const tipo of ['pointerdown', 'keydown', 'wheel', 'touchmove'])
