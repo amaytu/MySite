@@ -35,10 +35,8 @@ const imagem = new URL('/og.png', Astro.site);
           if (localStorage.getItem('movimento') === 'reduzido') m = 'reduzido';
         } catch {}
         document.documentElement.dataset.movimento = m;
-        try {
-          if (m === 'completo' && !location.hash && !sessionStorage.getItem('intro'))
-            document.documentElement.classList.add('intro');
-        } catch {}
+        // a lanterna toca sempre que o site é aberto
+        if (m === 'completo') document.documentElement.classList.add('intro');
       }
     </script>
     {naoIndexar && <meta name="robots" content="noindex" />}

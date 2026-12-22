@@ -10,7 +10,6 @@ botao.addEventListener('click', () => {
   const ativar = calmo();
   try {
     localStorage.setItem('movimento', ativar ? 'completo' : 'reduzido');
-    if (ativar) sessionStorage.removeItem('intro');
   } catch {
     return; // sem armazenamento não há como guardar a escolha
   }

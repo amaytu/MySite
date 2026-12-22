@@ -2,7 +2,7 @@
 import { capa, musicas } from '../data/musicas';
 import { FRESTA, INTEIRO } from '../lib/facho';
 import { sortear } from '../lib/sorteio';
-import { topo } from './abertura';
+import { farol } from './inativo';
 import { $, $$ } from './luz';
 import { calmo, gsap, largo } from './movimento';
 
@@ -219,7 +219,7 @@ if (!calmo())
   gsap.from(disco, {
     clipPath: FRESTA,
     duration: 0.9,
-    delay: topo.classList.contains('montando') ? 2.3 : 0.2,
+    delay: farol.classList.contains('intro') ? 3.2 : 0.2,
     ease: 'expo.inOut',
     clearProps: 'clipPath',
   });

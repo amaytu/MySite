@@ -430,20 +430,6 @@ dialog .menu {
 #topo .nome svg {
   overflow: visible;
 }
-/* durante a intro a borda do desenho esconde as letras que ainda vão subir */
-#topo.montando .camada:not(.luz) .nome svg {
-  overflow: hidden;
-}
-/* a intro começa no escuro; se o script não chegar, a página aparece sozinha */
-.intro #topo .camada > * {
-  visibility: hidden;
-  animation: aparecer 0s 4s forwards;
-}
-@keyframes aparecer {
-  to {
-    visibility: visible;
-  }
-}
 #topo .deitado {
   display: none;
 }
@@ -892,6 +878,29 @@ dialog .menu {
   inset: 0;
   z-index: 30;
   cursor: none;
+}
+/* a intro começa no escuro; se o script não chegar, a página aparece sozinha */
+.intro body {
+  visibility: hidden;
+  animation: aparecer 0s 5s forwards;
+}
+.intro .farol {
+  display: block;
+  visibility: visible;
+  animation: sumir 0s 5s forwards;
+}
+:is(.intro .farol, .farol.intro) .aviso {
+  visibility: hidden;
+}
+@keyframes aparecer {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes sumir {
+  to {
+    visibility: hidden;
+  }
 }
 .farol :is(.cena, .camada) {
   height: 100%;

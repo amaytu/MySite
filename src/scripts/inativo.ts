@@ -6,8 +6,8 @@ import { calmo, gsap, soltarRolagem, travarRolagem } from './movimento';
 const ESPERA = 40; // segundos
 const ABERTO = faixa([-10, 110, 110, -10]);
 
-const farol = $('.farol');
-const luz = criarLuz($('.cena', farol));
+export const farol = $('.farol');
+export const luzFarol = criarLuz($('.cena', farol));
 const linhas = $$('.letras', farol);
 const menu = $<HTMLDialogElement>('#menu');
 const giro = { x: -110 };
@@ -16,11 +16,11 @@ let varredura: gsap.core.Tween | undefined;
 let ponteiro: [number, number] | null = null;
 
 const iluminar = () => {
-  luz.style.clipPath = faixa([49, 51, giro.x + 40, giro.x - 40]);
+  luzFarol.style.clipPath = faixa([49, 51, giro.x + 40, giro.x - 40]);
 };
 
 /** AMAYTU vira UTYAMA, e de volta, enquanto a luz está fora da tela. */
-function espelhar() {
+export function espelhar(duration = 1.4) {
   for (const linha of linhas) {
     const letras = $$('i', linha);
     const antes = letras.map((l) => l.offsetLeft);
@@ -28,7 +28,7 @@ function espelhar() {
     gsap.fromTo(
       letras,
       { x: (i: number) => antes[i]! - letras[i]!.offsetLeft },
-      { x: 0, duration: 1.4, ease: 'expo.inOut', stagger: 0.03 },
+      { x: 0, duration, ease: 'expo.inOut', stagger: 0.03 },
     );
   }
 }

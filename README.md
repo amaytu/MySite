@@ -74,7 +74,7 @@ Tudo parte do facho de luz e usa GSAP e Lenis. As animações vêm ligadas, mesm
 
 | Arquivo em `src/scripts/` | O que anima                                                   |
 | ------------------------- | ------------------------------------------------------------- |
-| `abertura.ts`             | Intro, uma vez por aba, e a primeira tela                     |
+| `abertura.ts`             | Lanterna, toda vez que o site abre, e a primeira tela         |
 | `menu.ts`                 | Entrada do menu e passagem para a seção escolhida             |
 | `entrada.ts`              | Títulos, textos e imagens quando chegam à tela                |
 | `palco.ts`                | Troca de um projeto para outro                                |

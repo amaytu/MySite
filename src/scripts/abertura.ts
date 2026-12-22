@@ -1,6 +1,7 @@
 /** Primeira tela: intro, facho que segue o ponteiro e letras que se soltam ao rolar. */
-import { faixa, repouso, seguir, type Faixa } from '../lib/facho';
+import { faixa, misturar, repouso, seguir, TUDO, vao, type Faixa } from '../lib/facho';
 import { curvaDaLogo } from '../lib/simbolo';
+import { espelhar, farol, luzFarol } from './inativo';
 import { $, $$, criarLuz } from './luz';
 import {
   calmo,
@@ -62,65 +63,70 @@ new IntersectionObserver(([e]) => {
   descansar();
 }).observe(topo);
 
-/** O facho acende no escuro, varre a tela mostrando o nome, e as letras se montam atrás dele. */
-function intro() {
-  naIntro = true;
-  travarRolagem();
-  try {
-    sessionStorage.setItem('intro', '1');
-  } catch {
-    // sem armazenamento, a intro toca de novo na próxima visita
-  }
-  const [a, b] = repouso(largo.matches);
-  const abre = largo.matches ? 24 : 42;
-  const em = (x: number, meia = abre): Faixa => [a, b, x + meia, x - meia];
-  const letras = $$('.nome g', base);
-  // a varredura começa em cima do primeiro A, que na luz é a logo
-  const tela = topo.getBoundingClientRect();
-  const logo = $$('.nome g:first-child', luzTopo)
-    .map((g) => g.getBoundingClientRect())
-    .find((r) => r.width);
-  const inicio = logo
-    ? seguir(
-        ((logo.left + logo.width / 2 - tela.left) / tela.width) * 100,
-        largo.matches,
-        ((logo.top + logo.height / 2 - tela.top) / tela.height) * 100,
-      )
-    : em(4);
-  const meio = (inicio[2] + inicio[3]) / 2;
-  const textos = $$('.info p, .controles', topo);
+/** Centro de um elemento, em % da janela. */
+function centro(e: Element) {
+  const r = e.getBoundingClientRect();
+  return [
+    ((r.left + r.width / 2) / innerWidth) * 100,
+    ((r.top + r.height / 2) / innerHeight) * 100,
+  ] as const;
+}
 
-  const tl = gsap.timeline({
-    onComplete: () => {
-      naIntro = false;
-      topo.classList.remove('montando');
-      pular.abort();
-      soltarRolagem();
-      descansar();
-    },
-  });
-  topo.classList.add('montando');
-  tl.set(luzTopo, { clipPath: faixa([a, a, meio, meio]) }, 0)
-    .to(luzTopo, { clipPath: faixa(inicio), duration: 0.6, ease: 'expo.out' }, 0.15)
-    .to(luzTopo, { clipPath: faixa(em(96)), duration: 1.2, ease: 'power2.inOut' }, 0.8)
-    .to(
-      luzTopo,
-      { clipPath: faixa(repouso(largo.matches)), duration: 1.1, ease: 'expo.inOut' },
-      1.9,
-    )
-    .from(
-      letras,
-      {
-        // deitado: todas sobem; empilhado: a linha de cima desce e a de baixo sobe
-        y: (i: number) => (i < 6 ? 800 : i < 9 ? -300 : 300),
-        duration: 1.1,
-        ease: 'expo.out',
-        stagger: (i: number) => (i % 6) * 0.07,
-        clearProps: 'transform',
+/**
+ * Uma lanterna varre o escuro e mostra UTYAMA; o nome vira AMAYTU e, na volta, ela passa do ponto,
+ * dá meia-volta e para na logo. Achou: o facho se abre e o que há dentro dele é a página.
+ */
+function intro() {
+  const achado = $('.simbolo', luzFarol);
+  const [x, y] = centro(achado);
+  const alvo = 50 + (x - 50) / (y / 100);
+  const mira = { x: -110, meia: 40, abre: 0, pagina: 0 };
+  const iluminar = () => {
+    const facho: Faixa = [49, 51, mira.x + mira.meia, mira.x - mira.meia];
+    luzFarol.style.clipPath = faixa(misturar(facho, TUDO, mira.abre));
+    // a página aparece por um vão que cresce logo atrás da borda da luz
+    if (mira.pagina)
+      farol.style.clipPath = vao(misturar([50, 50, mira.x, mira.x], TUDO, mira.pagina));
+  };
+  // a primeira passada mostra o nome ao contrário
+  for (const linha of $$('.letras', farol)) linha.classList.add('ao-contrario');
+  iluminar();
+
+  const lanterna = gsap
+    .timeline({
+      onUpdate: iluminar,
+      onComplete: () => {
+        farol.hidden = true;
+        farol.classList.remove('intro');
+        farol.style.clipPath = '';
+        soltarRolagem();
       },
-      1.85,
-    )
-    .from($('.penumbra', base), { opacity: 0, duration: 0.8, clearProps: 'opacity' }, 2.4)
+    })
+    .to(mira, { x: 210, duration: 0.9, ease: 'sine.inOut' }, 0.1)
+    .call(() => espelhar(0.4), [], 0.95)
+    .to(mira, { x: alvo - 30, duration: 0.75, ease: 'power2.inOut' }, 1.35)
+    .to(mira, { x: alvo, meia: 28, duration: 0.35, ease: 'back.out(2)' }, 2.1)
+    .to(achado, { scale: 1.3, duration: 0.17, ease: 'power2.out', yoyo: true, repeat: 1 }, 2.15)
+    .to(mira, { abre: 1, duration: 0.7, ease: 'power3.in' }, 2.5)
+    .to(mira, { pagina: 1, duration: 0.7, ease: 'power3.inOut' }, 2.65);
+
+  // na página a luz já está na logo do nome, e dali volta para o lugar dela
+  const nome = $$('.nome g:first-child', luzTopo).find((g) => g.getBoundingClientRect().width);
+  const [nx, ny] = centro(nome ?? luzTopo);
+  const textos = $$('.info p, .controles', topo);
+  const pular = new AbortController();
+  const tl = gsap
+    .timeline({
+      onComplete: () => {
+        naIntro = false;
+        pular.abort();
+        descansar();
+      },
+    })
+    .add(lanterna, 0)
+    .set(luzTopo, { clipPath: faixa(seguir(nx, largo.matches, ny)) }, 0)
+    .to(luzTopo, { clipPath: faixa(repouso(largo.matches)), duration: 1, ease: 'expo.inOut' }, 3.05)
+    .from($('.penumbra', base), { opacity: 0, duration: 0.8, clearProps: 'opacity' }, 3.1)
     .from(
       $$('.simbolo polygon', topo),
       {
@@ -131,7 +137,7 @@ function intro() {
         stagger: (i: number) => (i % 4) * 0.06,
         clearProps: 'transform',
       },
-      2.2,
+      2.95,
     )
     .from(
       textos,
@@ -143,18 +149,23 @@ function intro() {
         stagger: (i: number) => (i % (textos.length / 2)) * 0.08,
         clearProps: 'transform,opacity',
       },
-      2.35,
+      3,
     );
-  raiz.classList.remove('intro');
 
   // qualquer gesto adianta o resto, sem corte seco
-  const pular = new AbortController();
   for (const tipo of ['pointerdown', 'keydown', 'wheel', 'touchmove'])
     addEventListener(tipo, () => tl.timeScale(4), { signal: pular.signal, passive: true });
 }
 
-if (raiz.classList.contains('intro') && !calmo() && scrollY < 10) intro();
-else {
+if (raiz.classList.contains('intro') && !calmo()) {
+  naIntro = true;
+  travarRolagem();
+  farol.classList.add('intro');
+  farol.hidden = false;
+  raiz.classList.remove('intro');
+  // com a fonte certa as medidas não mudam no meio; numa rede lenta, começa assim mesmo
+  Promise.race([document.fonts.ready, new Promise((ok) => setTimeout(ok, 700))]).then(intro);
+} else {
   raiz.classList.remove('intro');
   descansar();
 }

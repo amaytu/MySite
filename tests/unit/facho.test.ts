@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { cobrir, entre, faixa, mirar, perseguir, repouso, seguir } from '../../src/lib/facho';
+import {
+  cobrir,
+  entre,
+  faixa,
+  mirar,
+  misturar,
+  perseguir,
+  repouso,
+  seguir,
+  TUDO,
+  vao,
+} from '../../src/lib/facho';
 
 const numeros = (p: string) => p.match(/-?[\d.]+/g)!.map(Number);
 
@@ -19,6 +30,17 @@ describe('facho da abertura', () => {
       const [a, b, c, d] = seguir(10, largo, 50);
       expect((a + b) / 4 + (c + d) / 4).toBeCloseTo(10);
     }
+  });
+});
+
+describe('abertura do facho na página', () => {
+  it('vai do facho parado até passar das bordas', () => {
+    expect(misturar([50, 50, 10, 10], TUDO, 0)).toEqual([50, 50, 10, 10]);
+    expect(misturar([50, 50, 10, 10], TUDO, 1)).toEqual(TUDO);
+  });
+  it('recorta o vão de dentro da tela inteira', () => {
+    expect(vao([40, 60, 70, 30])).toContain('evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%');
+    expect(vao([40, 60, 70, 30])).toContain('40% 0%, 60% 0%, 70% 100%, 30% 100%, 40% 0%');
   });
 });
 

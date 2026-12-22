@@ -5,6 +5,19 @@ export type Faixa = readonly [number, number, number, number];
 
 export const faixa = ([a, b, c, d]: Faixa) => `polygon(${a}% 0%, ${b}% 0%, ${c}% 100%, ${d}% 100%)`;
 
+/** O contrário do facho: a tela inteira com um vão no formato dele, para ver o que está atrás. */
+export const vao = ([a, b, c, d]: Faixa) =>
+  `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${a}% 0%, ${b}% 0%, ${c}% 100%, ${d}% 100%, ${a}% 0%)`;
+
+/** Facho que passa das bordas da tela. */
+export const TUDO: Faixa = [-4, 104, 104, -4];
+
+/** Facho entre dois outros, com t de 0 a 1. */
+export const misturar = (de: Faixa, para: Faixa, t: number): Faixa => {
+  const m = (i: 0 | 1 | 2 | 3) => de[i] + (para[i] - de[i]) * t;
+  return [m(0), m(1), m(2), m(3)];
+};
+
 /** Facho fechado numa fresta inclinada, e aberto por inteiro. */
 export const FRESTA = faixa([54, 54, 46, 46]);
 export const INTEIRO = faixa([0, 100, 100, 0]);
