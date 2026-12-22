@@ -1,5 +1,6 @@
 /** Primeira tela: intro, facho que segue o ponteiro e letras que se soltam ao rolar. */
 import { faixa, repouso, seguir, type Faixa } from '../lib/facho';
+import { curvaDaLogo } from '../lib/simbolo';
 import { $, $$, criarLuz } from './luz';
 import {
   calmo,
@@ -15,6 +16,9 @@ const raiz = document.documentElement;
 export const topo = $('#topo');
 export const luzTopo = criarLuz(topo);
 const base = $('.camada', topo);
+// dentro do facho, o primeiro A do nome é a logo
+$('.deitado path', luzTopo).setAttribute('d', curvaDaLogo(930, 726, -726));
+$('.empilhado path', luzTopo).setAttribute('d', curvaDaLogo(317.4, 247.8, 0));
 let naIntro = false;
 let naTela = true;
 
@@ -38,7 +42,9 @@ export function descansar() {
 topo.addEventListener('pointermove', (e) => {
   if (calmo() || naIntro) return;
   const c = topo.getBoundingClientRect();
-  mover(luzTopo, faixa(seguir(((e.clientX - c.left) / c.width) * 100, largo.matches)));
+  const x = ((e.clientX - c.left) / c.width) * 100;
+  const y = ((e.clientY - c.top) / c.height) * 100;
+  mover(luzTopo, faixa(seguir(x, largo.matches, y)));
 });
 topo.addEventListener('pointerleave', descansar);
 topo.addEventListener('pointercancel', descansar);
@@ -69,6 +75,19 @@ function intro() {
   const abre = largo.matches ? 24 : 42;
   const em = (x: number, meia = abre): Faixa => [a, b, x + meia, x - meia];
   const letras = $$('.nome g', base);
+  // a varredura começa em cima do primeiro A, que na luz é a logo
+  const tela = topo.getBoundingClientRect();
+  const logo = $$('.nome g:first-child', luzTopo)
+    .map((g) => g.getBoundingClientRect())
+    .find((r) => r.width);
+  const inicio = logo
+    ? seguir(
+        ((logo.left + logo.width / 2 - tela.left) / tela.width) * 100,
+        largo.matches,
+        ((logo.top + logo.height / 2 - tela.top) / tela.height) * 100,
+      )
+    : em(4);
+  const meio = (inicio[2] + inicio[3]) / 2;
   const textos = $$('.info p, .controles', topo);
 
   const tl = gsap.timeline({
@@ -81,13 +100,13 @@ function intro() {
     },
   });
   topo.classList.add('montando');
-  tl.set(luzTopo, { clipPath: faixa([a, a, -8, -8]) }, 0)
-    .to(luzTopo, { clipPath: faixa(em(4)), duration: 0.45, ease: 'expo.out' }, 0.15)
-    .to(luzTopo, { clipPath: faixa(em(96)), duration: 1, ease: 'power2.inOut' }, 0.5)
+  tl.set(luzTopo, { clipPath: faixa([a, a, meio, meio]) }, 0)
+    .to(luzTopo, { clipPath: faixa(inicio), duration: 0.6, ease: 'expo.out' }, 0.15)
+    .to(luzTopo, { clipPath: faixa(em(96)), duration: 1.2, ease: 'power2.inOut' }, 0.8)
     .to(
       luzTopo,
       { clipPath: faixa(repouso(largo.matches)), duration: 1.1, ease: 'expo.inOut' },
-      1.4,
+      1.9,
     )
     .from(
       letras,
@@ -99,9 +118,9 @@ function intro() {
         stagger: (i: number) => (i % 6) * 0.07,
         clearProps: 'transform',
       },
-      1.35,
+      1.85,
     )
-    .from($('.penumbra', base), { opacity: 0, duration: 0.8, clearProps: 'opacity' }, 1.9)
+    .from($('.penumbra', base), { opacity: 0, duration: 0.8, clearProps: 'opacity' }, 2.4)
     .from(
       $$('.simbolo polygon', topo),
       {
@@ -112,7 +131,7 @@ function intro() {
         stagger: (i: number) => (i % 4) * 0.06,
         clearProps: 'transform',
       },
-      1.7,
+      2.2,
     )
     .from(
       textos,
@@ -124,7 +143,7 @@ function intro() {
         stagger: (i: number) => (i % (textos.length / 2)) * 0.08,
         clearProps: 'transform,opacity',
       },
-      1.85,
+      2.35,
     );
   raiz.classList.remove('intro');
 

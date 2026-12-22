@@ -1,5 +1,6 @@
 /** Menu em tela cheia: o facho acompanha o item e, no clique, vira a passagem para a seção. */
-import { cobrir, mirar } from '../lib/facho';
+import { cobrir, INCLINACAO, mirar, perseguir } from '../lib/facho';
+import { descansar, luzTopo } from './abertura';
 import { $, $$, criarLuz, marcarAtual, reais } from './luz';
 import { calmo, gsap, mover, rolarAte, soltarRolagem, travarRolagem } from './movimento';
 
@@ -10,22 +11,57 @@ const luz = criarLuz(cena);
 const itens = $$<HTMLAnchorElement>('.menu a', base);
 let viajando = false;
 
-function formato(item: HTMLElement) {
+/** Onde o facho passa por um item: um ponto da linha inclinada e as medidas dela. */
+function lugar(item: HTMLElement) {
   const c = base.getBoundingClientRect();
   const q = item.getBoundingClientRect();
   if (!q.height) return null;
-  return mirar({
+  return {
     x: (q.left + q.right) / 2 - c.left,
     y: (q.top + q.bottom) / 2 - c.top,
     altura: item.offsetHeight,
     largura: c.width,
-  });
+  };
 }
-function focar(item: HTMLElement, duracao?: number) {
-  if (viajando) return;
+function formato(item: HTMLElement) {
+  const l = lugar(item);
+  return l && mirar(l);
+}
+
+/** Altura do facho na borda esquerda: um número só basta para dizer onde ele está. */
+let aceso: HTMLElement | null = null;
+let altura = 0;
+
+/** A cada quadro o facho anda até o item aceso, passando por todos os que estão no caminho. */
+function perseguirItem(_tempo: number, ms: number) {
+  const l = aceso && lugar(aceso);
+  if (!l) return gsap.ticker.remove(perseguirItem);
+  const alvo = l.y + INCLINACAO * l.x;
+  altura = perseguir(altura, alvo, Math.min(ms, 50));
+  luz.style.clipPath = mirar({ ...l, x: 0, y: altura });
+  if (altura === alvo) gsap.ticker.remove(perseguirItem);
+}
+function focar(item: HTMLElement, imediato = calmo()) {
+  if (viajando || (item === aceso && !imediato)) return;
+  aceso = item;
   marcarAtual(itens, item);
-  const f = formato(item);
-  if (f) mover(luz, f, duracao);
+  if (imediato) {
+    const l = lugar(item);
+    if (l) altura = l.y + INCLINACAO * l.x;
+  } else item.dispatchEvent(new CustomEvent('aceso', { bubbles: true }));
+  gsap.killTweensOf(luz, 'clipPath');
+  gsap.ticker.remove(perseguirItem);
+  gsap.ticker.add(perseguirItem);
+}
+
+/** O item na altura do ponteiro, mesmo quando ele passa ao lado do nome. */
+function noPonteiro({ clientX, clientY }: PointerEvent) {
+  const distancia = (a: HTMLElement) => {
+    const q = a.getBoundingClientRect();
+    const centro = (q.top + q.bottom) / 2 - INCLINACAO * (clientX - (q.left + q.right) / 2);
+    return Math.abs(clientY - centro);
+  };
+  return itens.reduce((a, b) => (distancia(b) < distancia(a) ? b : a));
 }
 
 /** A luz inunda o menu e a seção escolhida se abre por dentro do mesmo facho. */
@@ -43,9 +79,10 @@ async function viajar(item: HTMLAnchorElement) {
   if (calmo() || !document.startViewTransition || !f) return chegar(false);
 
   viajando = true;
+  gsap.ticker.remove(perseguirItem);
   const cheio = cobrir(base.offsetWidth, base.offsetHeight);
   try {
-    await gsap.to(luz, { clipPath: cheio, duration: 0.38, ease: 'power3.in', overwrite: true });
+    await mover(luz, cheio, 0.38, 'power3.in');
     const t = document.startViewTransition(() => chegar(true));
     await t.ready;
     document.documentElement.animate(
@@ -110,14 +147,23 @@ reais('[data-abrir]').forEach((b) =>
     menu.showModal();
     travarRolagem();
     atual.focus({ preventScroll: true });
-    focar(atual, 0);
+    focar(atual, true);
+    // o facho da abertura fica coberto: parado, sobra desempenho para o do menu
+    gsap.killTweensOf(luzTopo);
     entrar(atual);
   }),
 );
-menu.addEventListener('close', soltarRolagem);
+menu.addEventListener('close', () => {
+  gsap.ticker.remove(perseguirItem);
+  soltarRolagem();
+  descansar();
+});
+for (const tipo of ['pointermove', 'pointerdown'] as const)
+  cena.addEventListener(tipo, (e) => {
+    if (!(e.target as Element).closest('.controles')) focar(noPonteiro(e));
+  });
 $('[data-fechar]', base).addEventListener('click', () => menu.close());
 itens.forEach((a) => {
-  a.addEventListener('pointerenter', () => focar(a));
   a.addEventListener('focus', () => focar(a));
   a.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -127,5 +173,5 @@ itens.forEach((a) => {
 });
 addEventListener('resize', () => {
   const atual = itens.find((a) => a.hasAttribute('aria-current'));
-  if (menu.open && atual) focar(atual, 0);
+  if (menu.open && atual) focar(atual, true);
 });

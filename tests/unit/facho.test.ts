@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cobrir, faixa, mirar, repouso, seguir } from '../../src/lib/facho';
+import { cobrir, entre, faixa, mirar, perseguir, repouso, seguir } from '../../src/lib/facho';
 
 const numeros = (p: string) => p.match(/-?[\d.]+/g)!.map(Number);
 
@@ -11,7 +11,13 @@ describe('facho da abertura', () => {
     for (const largo of [true, false]) {
       const [a, b, c, d] = seguir(70, largo);
       expect([a, b]).toEqual(repouso(largo).slice(0, 2));
-      expect((c + d) / 2).toBe(70);
+      expect((c + d) / 2).toBeCloseTo(70);
+    }
+  });
+  it('passa pelo ponteiro na altura em que ele está', () => {
+    for (const largo of [true, false]) {
+      const [a, b, c, d] = seguir(10, largo, 50);
+      expect((a + b) / 4 + (c + d) / 4).toBeCloseTo(10);
     }
   });
 });
@@ -39,5 +45,26 @@ describe('facho do menu', () => {
     expect(e2! - e1!).toBeGreaterThan(d2! - d1!);
     const [, v1, , v2, , w2, , w1] = numeros(mirar({ ...alvo, virado: true }));
     expect(v2! - v1!).toBeGreaterThan(w2! - w1!);
+  });
+});
+
+describe('movimento do facho', () => {
+  it('interpola ponto a ponto e mantém as unidades', () => {
+    const meio = entre('polygon(100px 0px, 50% -10px)', 'polygon(200.0px 10px, 0% 10px)');
+    expect(meio(0.5)).toBe('polygon(150.00px 5.00px, 25.00% 0.00px)');
+    expect(entre('polygon(50% 0%)', 'polygon(5px 0px)')(0.3)).toBe('polygon(5px 0px)');
+  });
+  it('persegue o alvo sem pular opções nem passar dele', () => {
+    let y = 0;
+    let quadros = 0;
+    while (y !== 400 && quadros < 200) {
+      const proximo = perseguir(y, 400, 16.7);
+      expect(proximo).toBeGreaterThan(y);
+      expect(proximo - y).toBeLessThan(48); // meia opção por quadro
+      y = proximo;
+      quadros++;
+    }
+    expect(y).toBe(400);
+    expect(quadros).toBeLessThan(45);
   });
 });

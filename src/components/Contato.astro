@@ -1,5 +1,14 @@
 ---
 import { site } from '../data/site';
+
+const canais = [
+  { nome: 'E-mail', texto: site.email, url: `mailto:${site.email}` },
+  {
+    nome: 'Instagram',
+    texto: `@${site.instagram}`,
+    url: `https://www.instagram.com/${site.instagram}/`,
+  },
+];
 ---
 
 <footer class="secao" id="contato">
@@ -10,6 +19,18 @@ import { site } from '../data/site';
     amaytu
   </a>
   <p>É lá que eu publico meus projetos.</p>
+  <ul class="canais">
+    {canais.map((c) => (
+      <li>
+        <a href={c.url}>
+          <span class="miudo">{c.nome}</span>
+          <span class="dela" translate="no">
+            {c.texto}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
   <div class="botoes">
     <button type="button" class="botao vazado" id="sons" hidden></button>
     <button type="button" class="botao vazado" id="movimento" hidden></button>

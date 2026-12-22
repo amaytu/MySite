@@ -4,6 +4,8 @@ export const site = {
   descricao:
     'Portfólio de Gabriel Utyama, desenvolvedor C# na Benner: projetos do laboratório LDTT, trabalho atual e projetos pessoais.',
   github: 'https://github.com/amaytu',
+  email: 'gabrieljucarvalho@gmail.com',
+  instagram: '_amaytu',
 } as const;
 
 export const secoes = [

@@ -21,7 +21,7 @@ function preparar() {
 
   // textos soltos sobem em sequência
   const textos = $$(
-    '#perfil .pilha > p, #perfil .tecnicas > div, .favoritos h3, .favoritos dl > div, #benner .pilha > p, #contato > p',
+    '#perfil .pilha > p, #perfil .tecnicas > div, .favoritos h3, .favoritos dl > div, #benner .pilha > p, #contato > p, .canais li',
   );
   gsap.set(textos, { opacity: 0, y: 36 });
   ScrollTrigger.batch(textos, {

@@ -466,6 +466,7 @@ dialog .menu {
   gap: 40px;
 }
 .espelho {
+  position: relative;
   display: grid;
   gap: 4px;
   line-height: 1;
@@ -480,6 +481,26 @@ dialog .menu {
 }
 .espelho i {
   font-style: normal;
+}
+/* o primeiro A de AMAYTU, que no fim vira a logo no mesmo lugar */
+.vira {
+  position: relative;
+}
+.vira b {
+  display: inline-block;
+  font-weight: inherit;
+}
+.vira .simbolo,
+.farol .luz .simbolo {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 0.067em);
+  height: 0.76em;
+  translate: -50% -50%;
+}
+.vira .simbolo {
+  color: var(--destaque);
+  visibility: hidden;
 }
 .espelho span:first-child {
   color: var(--suave);
@@ -809,6 +830,56 @@ dialog .menu {
   font-kerning: none;
 }
 
+.canais {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.canais a {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  gap: 6px;
+  padding: 18px 0 20px;
+  color: inherit;
+  text-decoration: none;
+}
+.canais .miudo {
+  color: var(--suave);
+}
+.canais .dela {
+  font-size: clamp(14px, 4.1vw, 40px);
+  line-height: 1.2;
+}
+/* o facho passa por trás do canal sob o ponteiro ou em foco */
+.canais a::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--margem));
+  z-index: -1;
+  background: var(--destaque);
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  transition: clip-path 0.5s var(--sai);
+}
+.canais a:focus-visible {
+  --texto: var(--sobre);
+  --suave: var(--sobre);
+  color: var(--texto);
+}
+.canais a:focus-visible::before {
+  clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
+}
+@media (hover: hover) {
+  .canais a:hover {
+    --texto: var(--sobre);
+    --suave: var(--sobre);
+    color: var(--texto);
+  }
+  .canais a:hover::before {
+    clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%);
+  }
+}
+
 /* máscara dos textos que sobem: folga para acentos e descendentes */
 .fatia-mask {
   padding-block: 0.2em;
@@ -845,6 +916,17 @@ dialog .menu {
 }
 .farol .camada:not(.luz) .letras {
   color: color-mix(in srgb, var(--texto) 6%, var(--campo));
+}
+.farol .simbolo {
+  display: none;
+}
+.farol .luz i:first-child {
+  position: relative;
+  color: transparent;
+}
+.farol .luz .simbolo {
+  display: block;
+  color: var(--texto);
 }
 .farol .aviso {
   position: absolute;

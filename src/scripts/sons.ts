@@ -122,6 +122,12 @@ document.addEventListener('keydown', (e) => {
   if ((e.target as Element).matches('.palco .menu a')) projeto(e.key === 'ArrowDown' ? 1 : 0);
 });
 
+function passar(item: Element) {
+  if (mesa?.ctx.state !== 'running') return;
+  const i = item.parentElement ? [...item.parentElement.children].indexOf(item) : 0;
+  nota(tom(i, 660), { dura: 0.05, volume: 0.05, tipo: 'sine' });
+}
+
 // ponteiro sobre o que responde a ele: um tom por item da lista
 let sob: Element | null = null;
 document.addEventListener('pointerover', (e) => {
@@ -129,11 +135,11 @@ document.addEventListener('pointerover', (e) => {
   const alvo = (e.target as Element).closest('a, button, .favoritos dl > div');
   if (alvo === sob) return;
   sob = alvo;
-  if (!alvo) return;
-  const item = alvo.closest('li') ?? alvo;
-  const i = item.parentElement ? [...item.parentElement.children].indexOf(item) : 0;
-  nota(tom(i, 660), { dura: 0.05, volume: 0.05, tipo: 'sine' });
+  if (!alvo || alvo.matches('#menu .menu a')) return;
+  passar(alvo.closest('li') ?? alvo);
 });
+// no menu o som acompanha o facho, que acende o item mesmo com o ponteiro ao lado do nome
+menu.addEventListener('aceso', (e) => passar((e.target as Element).closest('li')!));
 
 // rolagem: tiques de uma roda, mais fortes quanto mais rápida
 let antes = scrollY;

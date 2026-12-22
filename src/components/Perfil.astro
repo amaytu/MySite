@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import foto from '../assets/perfil.webp';
 import Favoritos from './Favoritos.astro';
+import Simbolo from './Simbolo.astro';
 import { idade } from '../lib/idade';
 
 const anos = idade('2002-02-18');
@@ -21,9 +22,16 @@ const tecnicas = {
       ))}
     </span>
     <span>
-      {letras.toReversed().map((l) => (
-        <i>{l}</i>
-      ))}
+      {letras.toReversed().map((l, i) =>
+        i ? (
+          <i>{l}</i>
+        ) : (
+          <i class="vira">
+            <b>{l}</b>
+            <Simbolo />
+          </i>
+        ),
+      )}
     </span>
   </div>
   <div class="retrato">

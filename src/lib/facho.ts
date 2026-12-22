@@ -11,11 +11,16 @@ export const INTEIRO = faixa([0, 100, 100, 0]);
 
 export const repouso = (largo: boolean): Faixa => (largo ? [50, 56, 38, 0] : [62, 80, 52, -24]);
 
-/** Facho da abertura com a base em volta de x (em %). */
-export function seguir(x: number, largo: boolean): Faixa {
+/**
+ * Facho da abertura passando pelo ponto (x, y), em % da tela. Perto do topo, onde a luz nasce,
+ * a mira fica presa a uma altura mínima para a base não disparar para os lados.
+ */
+export function seguir(x: number, largo: boolean, y = 100): Faixa {
   const [a, b] = repouso(largo);
   const abre = largo ? 21 : 38;
-  return [a, b, x + abre, x - abre];
+  const origem = (a + b) / 2;
+  const base = origem + (x - origem) / (Math.max(y, 35) / 100);
+  return [a, b, base + abre, base - abre];
 }
 
 export interface Alvo {
@@ -29,7 +34,8 @@ export interface Alvo {
   virado?: boolean;
 }
 
-const INCLINACAO = Math.tan((4 * Math.PI) / 180);
+/** Inclinação do menu: -4 graus. */
+export const INCLINACAO = Math.tan((4 * Math.PI) / 180);
 
 /** Facho que atravessa um item na inclinação do menu (-4 graus): largo no nome, estreito na ponta. */
 export function mirar({ x, y, altura, largura, virado = false }: Alvo): string {
@@ -38,6 +44,34 @@ export function mirar({ x, y, altura, largura, virado = false }: Alvo): string {
   const [dir, esq] = virado ? [0.62, 0.25] : [0.25, 0.62];
   const px = (v: number) => `${v.toFixed(1)}px`;
   return `polygon(${px(largura)} ${px(direita - altura * dir)}, ${px(largura)} ${px(direita + altura * dir)}, 0px ${px(esquerda + altura * esq)}, 0px ${px(esquerda - altura * esq)})`;
+}
+
+/**
+ * Forma entre dois fachos, com t de 0 a 1. O Firefox não anima polígonos em px pelo GSAP,
+ * então a conta é feita aqui. Se as unidades forem diferentes, vale direto a forma final.
+ */
+export function entre(de: string, para: string): (t: number) => string {
+  const partes = (s: string) => [...s.matchAll(/(-?[\d.]+)(px|%)/g)];
+  const [a, b] = [partes(de), partes(para)];
+  if (a.length !== b.length || a.some((p, i) => p[2] !== b[i]![2])) return () => para;
+  return (t) => {
+    let i = 0;
+    return para.replace(/-?[\d.]+(?=px|%)/g, () => {
+      const [x, y] = [Number(a[i]![1]), Number(b[i++]![1])];
+      return (x + (y - x) * t).toFixed(2);
+    });
+  };
+}
+
+/**
+ * Próxima posição de quem persegue um alvo: chega macio, mas sem passar de `limite` px por ms,
+ * para nenhuma opção do caminho ser pulada.
+ */
+export function perseguir(de: number, alvo: number, ms: number, limite = 2): number {
+  const falta = alvo - de;
+  if (Math.abs(falta) < 0.4) return alvo;
+  const passo = falta * (1 - Math.exp(-ms / 60));
+  return de + Math.sign(passo) * Math.min(Math.abs(passo), limite * ms);
 }
 
 /** O facho do menu aberto até cobrir a cena, com os pontos na mesma ordem de mirar(). */

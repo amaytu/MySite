@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { entre } from '../lib/facho';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 export { gsap, ScrollTrigger, SplitText };
@@ -47,11 +48,19 @@ document.addEventListener('click', (e) => {
 });
 
 /** Leva o facho até um novo formato. */
-export function mover(luz: HTMLElement, clipPath: string, duration = 0.45) {
-  return gsap.to(luz, {
-    clipPath,
-    duration: calmo() ? 0 : duration,
-    ease: 'expo.out',
+export function mover(luz: HTMLElement, clipPath: string, duration = 0.45, ease = 'expo.out') {
+  if (calmo() || !duration) {
+    gsap.killTweensOf(luz);
+    return gsap.set(luz, { clipPath });
+  }
+  const forma = entre(luz.style.clipPath || getComputedStyle(luz).clipPath, clipPath);
+  const tween: gsap.core.Tween = gsap.to(luz, {
+    duration,
+    ease,
     overwrite: true,
+    onUpdate: () => {
+      luz.style.clipPath = forma(tween.ratio);
+    },
   });
+  return tween;
 }

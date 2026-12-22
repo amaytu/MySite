@@ -1,13 +1,20 @@
 ---
-/** Tela de descanso: um farol varre o escuro e mostra o nome. Só visual, some a qualquer toque. */
+/**
+ * Tela de descanso: um farol varre o escuro e mostra o nome. Só visual, some a qualquer toque.
+ * O primeiro A de AMAYTU, que é também o último de UTYAMA, vira a logo quando a luz passa.
+ */
+import Simbolo from './Simbolo.astro';
 ---
 
 <div class="farol" aria-hidden="true" hidden>
   <div class="cena">
     <div class="camada">
       <p class="letras dela">
-        {[...'AMAYTU'].map((l) => (
-          <i>{l}</i>
+        {[...'AMAYTU'].map((l, i) => (
+          <i>
+            {l}
+            {i === 0 && <Simbolo />}
+          </i>
         ))}
       </p>
       <p class="aviso miudo">Mexa em qualquer coisa para voltar</p>
