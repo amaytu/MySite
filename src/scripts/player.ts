@@ -1,6 +1,7 @@
 /** Mini player: toca a lista de src/data/musicas.ts pela API de incorporação do YouTube. */
 import { capa, musicas } from '../data/musicas';
 import { FRESTA, INTEIRO } from '../lib/facho';
+import { sortear } from '../lib/sorteio';
 import { topo } from './abertura';
 import { $, $$ } from './luz';
 import { calmo, gsap, largo } from './movimento';
@@ -35,7 +36,19 @@ const [titulo, artista] = [$('b', caixa), $('.faixa span', caixa)];
 const atalhos = $$<HTMLButtonElement>('[data-tocar]');
 const som = { volume: 0 };
 
-let atual = 0;
+/** Cada visita sorteia a ordem e começa por uma música diferente da visita anterior. */
+function ordemDaVisita() {
+  try {
+    const ultima = musicas.findIndex((m) => m.id === localStorage.getItem('musica'));
+    const ordem = sortear(musicas.length, ultima);
+    localStorage.setItem('musica', musicas[ordem[0]!]!.id);
+    return ordem;
+  } catch {
+    return sortear(musicas.length); // sem armazenamento, a anterior pode se repetir
+  }
+}
+const ordem = ordemDaVisita();
+let atual = ordem[0]!;
 let carregada = -1; // música que está no vídeo
 let ligado = false;
 let falhas = 0;
@@ -174,7 +187,7 @@ function desligar(aviso = '') {
 }
 
 function proxima() {
-  if (ligado) void ligar((atual + 1) % musicas.length);
+  if (ligado) void ligar(ordem[(ordem.indexOf(atual) + 1) % ordem.length]);
 }
 
 botao.addEventListener('click', () => (ligado ? desligar() : void ligar()));

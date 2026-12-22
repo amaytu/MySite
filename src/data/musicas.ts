@@ -1,4 +1,4 @@
-/** Músicas do mini player, na ordem em que tocam. `id` é o código do vídeo no YouTube. */
+/** Músicas do mini player; a ordem é sorteada a cada visita. `id` é o código do vídeo no YouTube. */
 export const musicas = [
   { id: 'LUjGtyYEi90', titulo: 'Weird Fishes/Arpeggi', artista: 'Radiohead' },
   { id: 'GJkuTz58Ccg', titulo: 'Slow Dancing in the Dark', artista: 'Joji' },

@@ -218,6 +218,9 @@ img {
 .botao:active::before {
   scale: 0.98;
 }
+.botao[hidden] {
+  display: none;
+}
 .botao.vazado {
   color: var(--texto);
 }
@@ -804,14 +807,6 @@ dialog .menu {
   text-decoration-thickness: 0.06em;
   /* sem ajuste entre pares, a letra não pula quando o texto é dividido para animar */
   font-kerning: none;
-}
-
-#movimento {
-  justify-self: start;
-  margin-inline-start: 6px;
-}
-#movimento[hidden] {
-  display: none;
 }
 
 /* máscara dos textos que sobem: folga para acentos e descendentes */

@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 export { gsap, ScrollTrigger, SplitText };
 
 export const largo = matchMedia('(min-width: 900px)');
-/** O valor vem do script do Base.astro: a escolha feita no site ou, sem ela, a do sistema. */
+/** O valor vem do script do Base.astro: ligado por padrão, reduzido só por escolha no site. */
 export const calmo = () => document.documentElement.dataset.movimento === 'reduzido';
 
 let lenis: Lenis | null = null;

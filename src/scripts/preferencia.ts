@@ -1,8 +1,7 @@
-/** Botão que liga ou reduz as animações. A escolha fica salva e vale mais que a do sistema. */
+/** Botão que liga ou reduz as animações. A escolha fica salva. */
 import { $ } from './luz';
 import { calmo } from './movimento';
 
-const sistema = matchMedia('(prefers-reduced-motion: reduce)');
 const botao = $<HTMLButtonElement>('#movimento');
 botao.textContent = calmo() ? 'Ativar animações' : 'Reduzir animações';
 botao.hidden = false;
@@ -21,12 +20,4 @@ botao.addEventListener('click', () => {
     history.replaceState(null, '', location.pathname);
   }
   location.reload();
-});
-
-sistema.addEventListener('change', () => {
-  try {
-    if (!localStorage.getItem('movimento')) location.reload();
-  } catch {
-    location.reload();
-  }
 });

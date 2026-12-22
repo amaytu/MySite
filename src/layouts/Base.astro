@@ -29,13 +29,11 @@ const imagem = new URL('/og.png', Astro.site);
         } catch {}
         document.documentElement.dataset.tema = t === 'dia' ? 'dia' : 'noite';
         document.documentElement.classList.add('js');
-        // a escolha feita no site vale mais que a do sistema
-        let m = null;
+        // animações ligadas por padrão; só o botão no fim da página reduz
+        let m = 'completo';
         try {
-          m = localStorage.getItem('movimento');
+          if (localStorage.getItem('movimento') === 'reduzido') m = 'reduzido';
         } catch {}
-        if (m !== 'completo' && m !== 'reduzido')
-          m = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduzido' : 'completo';
         document.documentElement.dataset.movimento = m;
         try {
           if (m === 'completo' && !location.hash && !sessionStorage.getItem('intro'))
